@@ -122,13 +122,29 @@ header{text-align:center;padding:14px 0 2px}
 .qemo{font-size:30px;line-height:1;margin-bottom:6px}
 .opts{display:grid;gap:9px}
 .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--card2);
-  border-radius:14px;padding:13px 14px;min-height:58px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.45;transition:.12s}
+  border-radius:14px;padding:10px 14px 10px 10px;min-height:66px;cursor:pointer;font-size:15px;font-weight:700;line-height:1.35;transition:.12s}
 .opt:hover{border-color:var(--accent)}
 .opt:active{transform:scale(.985)}
-.opt .k{flex:0 0 28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:900;
-  background:var(--card);border:1px solid var(--line);color:var(--muted)}
+/* 답 그림 · 짧은 설명 · 얼마나 자주인지 막대(2026-12-08) */
+.opt .oe{flex:0 0 46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:28px;line-height:1;
+  background:var(--card);border:1px solid var(--line);font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;transition:.12s}
+.opt .ot{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.opt .ot small{font-size:12.5px;font-weight:600;color:var(--muted)}
+.opt .om{flex:0 0 auto;display:flex;gap:3px;align-items:flex-end;height:20px}
+.opt .om i{display:block;width:6px;border-radius:2px;background:var(--line)}
+.opt .om i:nth-child(1){height:8px}
+.opt .om i:nth-child(2){height:14px}
+.opt .om i:nth-child(3){height:20px}
+.opt .om i.on{background:var(--accent)}
 .opt.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card))}
-.opt.sel .k{background:var(--accent);border-color:var(--accent);color:#fff}
+.opt.sel .oe{background:color-mix(in srgb,var(--accent) 22%,var(--card));border-color:var(--accent);transform:scale(1.06)}
+.opt.sel .ot small{color:var(--fg)}
+@media (min-width:640px){
+  .opts{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .opt{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:16px 8px 14px;min-height:156px}
+  .opt .oe{flex:0 0 auto;width:62px;height:62px;font-size:38px;border-radius:16px}
+  .opt .ot{flex:0 0 auto;align-items:center}
+}
 .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;font-weight:600;color:var(--muted)}
 
 /* ══ 결과 ══ */
@@ -216,8 +232,6 @@ footer b{color:var(--fg)}
 .areas li{border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.6}
 .areas li span{margin-right:6px}
 .areas li b{color:var(--fg);font-weight:800}
-.opt .k{font-size:16px;color:var(--accent)}
-.opt.sel .k{color:#fff}
 </style>
 </head>
 <body>
@@ -444,7 +458,9 @@ const QS = [
   {e: '🎬', f: 'depth', q: '영화나 책을 보고 나면 장면과 대사가 며칠씩 마음에 남아요'},
   {e: '📰', f: 'emo', q: '슬픈 뉴스나 사연을 보면 한동안 기분이 가라앉아요'}
 ];
-const OPTS = [['전혀 아니에요', '○'], ['가끔 그래요', '◔'], ['자주 그래요', '◑'], ['거의 늘 그래요', '●']];
+/* [답, 그림, 짧은 설명] — 점수는 순서대로 0 · 1 · 2 · 3 */
+const OPTS = [['전혀 아니에요', '🙅', '나와는 거리가 멀어요'], ['가끔 그래요', '🤏', '그럴 때가 조금 있어요'],
+  ['자주 그래요', '🙋', '대체로 내 얘기예요'], ['거의 늘 그래요', '💯', '딱 내 얘기예요']];
 
 const S = {i: 0, ans: [], shared: false, level: null, fs: null};
 
@@ -459,7 +475,10 @@ function showQ(){
   $('qEmo').textContent = q.e;
   $('qText').textContent = q.q;
   $('opts').innerHTML = OPTS.map((o, k) =>
-    '<button class="opt' + (S.ans[S.i] === k ? ' sel' : '') + '" type="button" data-k="' + k + '"><span class="k">' + o[1] + '</span><span>' + esc(o[0]) + '</span></button>').join('');
+    '<button class="opt' + (S.ans[S.i] === k ? ' sel' : '') + '" type="button" data-k="' + k + '" aria-label="' + esc(o[0]) + '">'
+    + '<span class="oe" aria-hidden="true">' + o[1] + '</span>'
+    + '<span class="ot"><span>' + esc(o[0]) + '</span><small>' + esc(o[2]) + '</small></span>'
+    + '<span class="om" aria-hidden="true">' + [1, 2, 3].map(n => '<i' + (n <= k ? ' class="on"' : '') + '></i>').join('') + '</span></button>').join('');
   $('btnBack').disabled = S.i === 0;
 }
 function pick(k){
